@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>SIM İğnesi Nerede?</title>
+<meta name="claude:search" content="Okul koridorunda yere düşen küçük SIM kart iğnesini aradığınız, low-poly birinci şahıs arama oyunu. WASD ile yürür, eğilip yakınlaşır ve çöpleri kenara itersiniz. Saklı nesne (hidden object) oyunu.">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%;overflow:hidden;background:#15181c;color:#f3efe4;font:15px/1.5 "Courier New",monospace;user-select:none}
+  canvas{display:block}
+  .hud{position:fixed;pointer-events:none;background:rgba(15,18,22,.72);border:2px solid #f3efe4;padding:6px 12px;display:none}
+  #timer{top:14px;left:14px;font-size:22px;font-weight:bold}
+  #help{right:14px;bottom:14px;font-size:12px}
+  #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #000;pointer-events:none;display:none}
+  #cross.on{width:16px;height:16px;margin:-8px;background:transparent;border:2px solid #ffd23f}
+  .screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,12,16,.78);padding:16px;overflow:auto}
+  .screen[hidden]{display:none}
+  .card{max-width:520px;text-align:center;background:#20303a;border:3px solid #f3efe4;box-shadow:8px 8px 0 #000;padding:26px 30px;margin:auto}
+  h1{font-size:28px;line-height:1.2;margin-bottom:12px;color:#ffd23f}
+  p{margin-bottom:12px}
+  button{font:bold 18px "Courier New",monospace;background:#ffd23f;color:#111;border:0;box-shadow:4px 4px 0 #000;padding:11px 26px;cursor:pointer;margin-top:6px}
+  button:focus-visible{outline:3px solid #fff}
+  .sens{display:block;margin:4px 0 12px}
+  .sens input{width:100%;accent-color:#ffd23f}
+  #toast{position:fixed;left:50%;top:58%;transform:translateX(-50%);display:none}
+  body,#touch{touch-action:none;-webkit-touch-callout:none}
+  .screen{touch-action:pan-y}
+  #touch{position:fixed;inset:0;display:none}
+  #joy{position:absolute;left:calc(24px + env(safe-area-inset-left));bottom:calc(24px + env(safe-area-inset-bottom));width:120px;height:120px;border-radius:50%;background:rgba(15,18,22,.4);border:2px solid #f3efe4}
+  #knob{position:absolute;left:35px;top:35px;width:46px;height:46px;border-radius:50%;background:#ffd23f;pointer-events:none}
+  #btns{position:absolute;right:calc(16px + env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));display:grid;grid-template-columns:auto auto;gap:10px;align-items:end}
+  #touch button{margin:0;width:66px;height:66px;padding:0;border-radius:50%;font-size:13px;background:rgba(15,18,22,.6);color:#f3efe4;border:2px solid #f3efe4;box-shadow:none;touch-action:none}
+  #touch button.active{background:#ffd23f;color:#111}
+  #touch #bUse{width:84px;height:84px;font-size:16px;background:#ffd23f;color:#111}
+  #touch #bPause{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));width:48px;height:48px}
+  body.touch #timer{top:calc(14px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left))}
+  body.touch #help{display:none!important}
+  @media (max-height:520px){.card{padding:12px 20px;font-size:13px;line-height:1.35}.card h1{font-size:20px;margin-bottom:6px}.card p{margin-bottom:6px}.sens{margin-bottom:4px}#time{font-size:28px}}
+  #time{font-size:40px;font-weight:bold}
+</style>
+</head>
+<body>
+<div id="timer" class="hud">00:00.0</div>
+<div id="help" class="hud">WASD: Yürü · Fare: Bak<br>C / Shift: Eğil · Sağ tık / Z: Zoom<br>Sol tık / E: İt veya al · Esc: Duraklat</div>
+<div id="cross"></div>
+<div id="toast" class="hud"></div>
+<div id="touch">
+  <div id="joy"><div id="knob"></div></div>
+  <div id="btns">
+    <button id="bZoom">ZOOM</button><span></span>
+    <button id="bCrouch">EĞİL</button><button id="bUse">İT / AL</button>
+  </div>
+  <button id="bPause" aria-label="Duraklat">II</button>
+</div>
+
+<div id="start" class="screen"><div class="card">
+  <h1>SIM İĞNESİ NEREDE?</h1>
+  <p>Okul koridorunda küçücük SIM kart çıkarma iğnen yere düştü. Çöplerin arasında onu bul!</p>
+  <p class="desk">WASD ile yürü, C / Shift ile eğil, sağ tık / Z ile yakınlaş.<br>Sol tık / E ile çöpleri it. Sınıf kapılarından biri açılıyor, iğne içeride de olabilir! İğneyi görünce nişan al ve tıkla.</p>
+  <p class="mob" hidden>Sol alttaki joystick ile yürü, ekranı sürükleyerek etrafa bak.<br>EĞİL ve ZOOM aç/kapa çalışır. Nişanı bir şeyin üstüne getirip İT / AL'a bas.<br>Sınıf kapılarından biri açılıyor, iğne içeride de olabilir! Yan tutman önerilir.</p>
+  <p><small>İpucu: metal arada bir ışığı çok hafif yansıtır.</small></p>
+  <label class="sens">Bakış hassasiyeti: <b></b><input type="range" min="0.2" max="2" step="0.05"></label>
+  <button id="startBtn">Oyuna Başla</button>
+</div></div>
+
+<div id="pause" class="screen" hidden><div class="card">
+  <h1>DURAKLATILDI</h1>
+  <p id="pauseMsg">Süre şu an işlemiyor.</p>
+  <label class="sens">Bakış hassasiyeti: <b></b><input type="range" min="0.2" max="2" step="0.05"></label>
+  <button id="resumeBtn">Devam Et</button>
+</div></div>
+
+<div id="win" class="screen" hidden><div class="card">
+  <h1>TEBRİKLER! SIM KART İĞNESİNİ BULDUN!</h1>
+  <p>Geçen süre</p>
+  <p id="time"></p>
+  <p id="stats"></p>
+  <button id="againBtn">Tekrar Oyna</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if (!window.THREE) {
+  document.querySelector('#start .card').innerHTML = '<h1>Yüklenemedi</h1><p>Three.js indirilemedi. İnternet bağlantını kontrol edip sayfayı yenile.</p>';
+  throw new Error('THREE yok');
+}
+const $ = id => document.getElementById(id);
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+
+/* ---------- Sahne ---------- */
+const isTouch = matchMedia('(pointer: coarse)').matches;
+const renderer = new THREE.WebGLRenderer({ antialias: !isTouch, powerPreference: 'high-performance' });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.25));
+renderer.setSize(innerWidth, innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.autoUpdate = false;   // gölgeler yalnızca bir şey hareket edince çizilir
+document.body.prepend(renderer.domElement);
+const canvas = renderer.domElement;
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x9aa0a6);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.01, 60);
+camera.rotation.order = 'YXZ';
+
+const W = 6, L = 24, H = 3.2;
+
+function mat(color, extra) {
+  return new THREE.MeshPhongMaterial(Object.assign({ color, flatShading: true, shininess: 8 }, extra));
+}
+function mesh(geo, material, x = 0, y = 0, z = 0, parent = scene) {
+  const m = new THREE.Mesh(geo, material);
+  m.position.set(x, y, z);
+  parent.add(m);
+  return m;
+}
+const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+function canvasTex(w, h, draw) {
+  const c = document.createElement('canvas');
+  c.width = w; c.height = h;
+  draw(c.getContext('2d'), w, h);
+  const t = new THREE.CanvasTexture(c);
+  t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  return t;
+}
+
+/* ---------- Zemin: benekli karo ---------- */
+const floorTex = canvasTex(1024, 1024, (g, w) => {
+  const s = w / 4;
+  const bases = ['#b9b4a6', '#aeaa9e', '#c2bdae', '#a7a59c'];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    g.fillStyle = bases[(i * 3 + j * 2 + (i + j) % 2) % 4];
+    g.fillRect(i * s, j * s, s, s);
+  }
+  const specks = ['#6f7277', '#8d9096', '#d9d6cc', '#5d574e', '#9da3aa', '#c9ccd1', '#7d6a58'];
+  for (let i = 0; i < 9000; i++) {
+    g.fillStyle = pick(specks);
+    g.save();
+    g.translate(rand(0, w), rand(0, w));
+    g.rotate(rand(0, 6.3));
+    g.fillRect(0, 0, rand(1, 6), rand(1, 3));
+    g.restore();
+  }
+  g.strokeStyle = 'rgba(70,66,58,.6)';
+  g.lineWidth = 4;
+  for (let i = 0; i <= 4; i++) {
+    g.beginPath(); g.moveTo(i * s, 0); g.lineTo(i * s, w); g.moveTo(0, i * s); g.lineTo(w, i * s); g.stroke();
+  }
+});
+floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+floorTex.repeat.set(W / 2, L / 2);
+const floor = mesh(new THREE.PlaneGeometry(W, L), new THREE.MeshPhongMaterial({ map: floorTex, shininess: 25, specular: 0x222222 }));
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+
+/* ---------- Duvarlar, tavan ---------- */
+const wallMat = mat(0xe4d9bb), dadoMat = mat(0x5d8a7a), ceilMat = mat(0xd8d8d2, { emissive: 0x333333 });
+const OPEN_Z = -3;                 // açılabilen kapının konumu (10-C)
+const solids = [];                 // nişanın içinden geçemediği şeyler
+function solid(w, h, d, material, x, y, z) {
+  const m = mesh(box(w, h, d), material, x, y, z);
+  solids.push(m);
+  return m;
+}
+{
+  const left = mesh(new THREE.PlaneGeometry(L, H), wallMat, -W / 2, H / 2, 0);
+  left.rotation.y = Math.PI / 2;
+  mesh(box(0.03, 0.14, L), dadoMat, -(W / 2 - 0.015), 0.07, 0);
+  for (const [a, b] of [[-L / 2, OPEN_Z - 0.56], [OPEN_Z + 0.56, L / 2]]) {
+    solid(0.1, H, b - a, wallMat, W / 2 + 0.05, H / 2, (a + b) / 2);
+    mesh(box(0.03, 0.14, b - a), dadoMat, W / 2 - 0.015, 0.07, (a + b) / 2);
+  }
+  solid(0.1, H - 2.22, 1.12, wallMat, W / 2 + 0.05, (H + 2.22) / 2, OPEN_Z);
+  for (const side of [-1, 1]) mesh(box(0.03, 0.12, L), dadoMat, side * (W / 2 - 0.015), 2.37, 0);
+}
+for (const end of [-1, 1]) {
+  const wall = mesh(new THREE.PlaneGeometry(W, H), wallMat, 0, H / 2, end * L / 2);
+  wall.rotation.y = end > 0 ? Math.PI : 0;
+}
+const ceil = mesh(new THREE.PlaneGeometry(W, L), ceilMat, 0, H, 0);
+ceil.rotation.x = Math.PI / 2;
+
+/* ---------- Dolaplar ve kapılar ---------- */
+function lockerTex(color, no) {
+  return canvasTex(128, 512, g => {
+    g.fillStyle = color; g.fillRect(0, 0, 128, 512);
+    g.strokeStyle = 'rgba(0,0,0,.45)'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 504);
+    g.fillStyle = 'rgba(0,0,0,.5)';
+    for (let i = 0; i < 5; i++) { g.fillRect(26, 40 + i * 18, 76, 7); g.fillRect(26, 400 + i * 18, 76, 7); }
+    g.fillStyle = '#ddd'; g.fillRect(92, 240, 16, 50);
+    g.fillRect(40, 150, 48, 30);
+    g.fillStyle = '#111'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; g.fillText(no, 64, 173);
+  });
+}
+const doorZ = { '-1': [-7, 1, 8], '1': [-3, 5] };
+const lockerColors = ['#3f6f9f', '#4a7fae', '#b0563f', '#3f6f9f'];
+let lockerNo = 101;
+const lockerSide = mat(0x35526e);
+for (const side of [-1, 1]) {
+  for (let z = -L / 2 + 0.3; z < L / 2 - 0.2; z += 0.52) {
+    if (doorZ[side].some(d => Math.abs(z - d) < 1.05)) continue;
+    const front = new THREE.MeshPhongMaterial({ map: lockerTex(lockerColors[(lockerNo / 6 | 0) % 4], lockerNo++) });
+    mesh(box(0.42, 1.95, 0.5), lockerSide, side * (W / 2 - 0.21), 0.975, z);
+    mesh(new THREE.PlaneGeometry(0.5, 1.95), front, side * (W / 2 - 0.421), 0.975, z).rotation.y = -side * Math.PI / 2;
+  }
+}
+function sign(text, w, h, bg, fg) {
+  const t = canvasTex(256, 128, g => {
+    g.fillStyle = bg; g.fillRect(0, 0, 256, 128);
+    g.fillStyle = fg; g.font = 'bold 60px monospace'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, 128, 68);
+  });
+  return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: t }));
+}
+const wood = mat(0x8a5a33), frame = mat(0x4b3322), glass = mat(0x9fc6d9, { shininess: 90 }), steel = mat(0xc9ccd0, { shininess: 60 });
+const classNames = ['9-A', '9-B', '10-A', '10-C', '11-B'];
+let ci = 0;
+let doorPivot;
+for (const side of [-1, 1]) for (const z of doorZ[side]) {
+  const x = side * (W / 2 - 0.02);
+  const opens = side === 1 && z === OPEN_Z;
+  const leaf = new THREE.Group();            // menteşe: kapının bir kenarı
+  leaf.position.set(x, 0, z - 0.56);
+  scene.add(leaf);
+  mesh(box(0.1, 2.22, 1.12), wood, 0, 1.11, 0.56, leaf);
+  mesh(box(0.12, 0.6, 0.5), glass, 0, 1.6, 0.56, leaf);
+  mesh(box(0.18, 0.05, 0.16), steel, 0, 1.05, 0.96, leaf);
+  leaf.traverse(o => { o.userData.door = opens ? 'open' : 'locked'; });
+  solids.push(leaf);
+  if (opens) doorPivot = leaf;
+  for (const dz of [-0.605, 0.605]) mesh(box(0.08, 2.35, 0.09), frame, x, 1.175, z + dz);
+  mesh(box(0.08, 0.11, 1.3), frame, x, 2.29, z);
+  const s = sign(classNames[ci++], 0.6, 0.3, '#f3efe4', '#222');
+  s.position.set(side * (W / 2 - 0.05), 2.6, z);
+  s.rotation.y = -side * Math.PI / 2;
+  scene.add(s);
+}
+for (const end of [-1, 1]) {
+  const z = end * (L / 2 - 0.03);
+  for (const x of [-0.62, 0.62]) {
+    mesh(box(1.18, 2.4, 0.06), wood, x, 1.2, z);
+    mesh(box(0.5, 0.7, 0.08), glass, x, 1.65, z);
+    mesh(box(0.06, 0.3, 0.14), steel, x * 0.2, 1.05, z);
+  }
+  const s = sign('ÇIKIŞ', 0.9, 0.4, '#1f7a44', '#fff');
+  s.position.set(0, 2.75, end * (L / 2 - 0.08));
+  s.rotation.y = end > 0 ? Math.PI : 0;
+  scene.add(s);
+}
+
+/* ---------- Sınıf (açılan kapının arkası) ---------- */
+const ROOM = { x0: 3.1, x1: 8.5, z0: -6.5, z1: 0.5 };
+const blockers = [];               // oyuncunun içinden geçemediği dikdörtgenler
+{
+  const w = ROOM.x1 - ROOM.x0, d = ROOM.z1 - ROOM.z0, cx = (ROOM.x0 + ROOM.x1) / 2, cz = (ROOM.z0 + ROOM.z1) / 2;
+  const tex = floorTex.clone();
+  tex.repeat.set(w / 2, d / 2);
+  tex.needsUpdate = true;
+  const f = mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshPhongMaterial({ map: tex, color: 0xe6d3b3, shininess: 25, specular: 0x222222 }), cx, 0, cz);
+  f.rotation.x = -Math.PI / 2;
+  f.receiveShadow = true;
+  mesh(new THREE.PlaneGeometry(w, d), ceilMat, cx, H, cz).rotation.x = Math.PI / 2;
+  const roomWall = mat(0xd9e0d0);
+  solid(0.1, H, d, roomWall, ROOM.x1 + 0.05, H / 2, cz);
+  solid(w, H, 0.1, roomWall, cx, H / 2, ROOM.z0 - 0.05);
+  solid(w, H, 0.1, roomWall, cx, H / 2, ROOM.z1 + 0.05);
+  solid(0.06, 1.2, 3.4, frame, ROOM.x1 - 0.03, 1.6, cz);
+  mesh(box(0.02, 1.08, 3.28), mat(0x2f5b46), ROOM.x1 - 0.07, 1.6, cz);
+
+  const deskMat = mat(0xc99a5b), legMat = mat(0x6b7078), seatMat = mat(0x3f6f9f);
+  for (const x of [4.9, 6.2, 7.5]) for (const z of [-5.1, -3, -0.9]) {
+    solid(0.6, 0.04, 0.8, deskMat, x, 0.73, z).castShadow = true;
+    for (const dx of [-0.26, 0.26]) for (const dz of [-0.36, 0.36]) solid(0.04, 0.71, 0.04, legMat, x + dx, 0.355, z + dz);
+    solid(0.36, 0.04, 0.38, seatMat, x - 0.46, 0.44, z).castShadow = true;
+    solid(0.04, 0.4, 0.38, seatMat, x - 0.63, 0.66, z);
+    for (const dx of [-0.61, -0.31]) for (const dz of [-0.16, 0.16]) solid(0.03, 0.42, 0.03, legMat, x + dx, 0.21, z + dz);
+    blockers.push({ x0: x - 0.7, x1: x + 0.38, z0: z - 0.47, z1: z + 0.47 });
+  }
+  blockers.push({ x0: 3, x1: 4.3, z0: -3.95, z1: -3.48 });   // açık kapı kanadı
+  mesh(box(0.5, 0.05, 1.2), new THREE.MeshBasicMaterial({ color: 0xffffff }), cx, H - 0.04, cz);
+  const p = new THREE.PointLight(0xfff4e0, 0.45, 8, 1.5);
+  p.position.set(cx, H - 0.4, cz);
+  scene.add(p);
+}
+
+/* ---------- Işıklar ---------- */
+scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x6a6258, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 0.3);
+sun.position.set(1.5, 10, 2);
+sun.castShadow = true;
+sun.shadow.mapSize.set(isTouch ? 1024 : 2048, isTouch ? 1024 : 2048);
+Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 13, bottom: -13, near: 1, far: 20 });
+sun.shadow.camera.updateProjectionMatrix();
+sun.shadow.bias = -0.0005;
+scene.add(sun);
+const tube = new THREE.MeshBasicMaterial({ color: 0xffffff });
+for (let z = -9; z <= 9; z += 4.5) {
+  mesh(box(0.5, 0.06, 1.5), steel, 0, H - 0.03, z);
+  mesh(box(0.1, 0.05, 1.4), tube, -0.12, H - 0.08, z);
+  mesh(box(0.1, 0.05, 1.4), tube, 0.12, H - 0.08, z);
+}
+for (const z of [-8, 0, 8]) {
+  const p = new THREE.PointLight(0xeef4ff, 0.38, 11, 1.5);
+  p.position.set(0, H - 0.4, z);
+  scene.add(p);
+}
+
+/* ---------- Çöp geometrileri (bir kez üretilir) ---------- */
+function crumple(geo, amt) {
+  const p = geo.attributes.position, seen = new Map();
+  for (let i = 0; i < p.count; i++) {
+    const key = [p.getX(i), p.getY(i), p.getZ(i)].map(v => v.toFixed(4)).join();
+    if (!seen.has(key)) seen.set(key, 1 + rand(-amt, amt));
+    const k = seen.get(key);
+    p.setXYZ(i, p.getX(i) * k, p.getY(i) * k, p.getZ(i) * k);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+const paperGeos = [0, 1, 2, 3].map(() => crumple(new THREE.IcosahedronGeometry(0.065, 1), 0.28));
+const canGeos = [0, 1, 2].map(() => crumple(new THREE.CylinderGeometry(0.034, 0.034, 0.11, 9, 4), 0.2));
+const scrapGeos = [0, 1, 2].map(() => {
+  const g = new THREE.PlaneGeometry(0.14, 0.1, 4, 3), p = g.attributes.position;
+  for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * rand(.9, 1.1), p.getY(i) * rand(.9, 1.1), rand(0, 0.0025));
+  g.rotateX(-Math.PI / 2);
+  g.computeVertexNormals();
+  return g;
+});
+function wire(points, r) {
+  const curve = new THREE.CatmullRomCurve3(points.map(p => new THREE.Vector3(p[0], 0, p[1])), false, 'catmullrom', 0.15);
+  return new THREE.TubeGeometry(curve, 80, r, 5);
+}
+const clipGeo = wire([[-.008, .004], [.014, .004], [.019, 0], [.014, -.004], [-.017, -.004], [-.022, .002], [-.017, .009], [.017, .009], [.025, 0], [.017, -.009], [-.008, -.009]], 0.0011);
+const stapleGeo = wire([[-.007, .006], [-.007, 0], [.007, 0], [.007, .006]], 0.0009);
+
+const paperMats = [mat(0xf2f0e8), mat(0xdfe6ee), mat(0xf0e7a8), mat(0xc9c5bb)];
+const eraserMats = [mat(0xe58a9a), mat(0x4f8fd0), mat(0xf4f1ea), mat(0x6bb36b)];
+const pencilMats = [mat(0xf2b81f), mat(0x2f7d46), mat(0xc0392b), mat(0x2d5da8), mat(0x8c9096, { shininess: 60 })];
+const canMats = [mat(0xc0322c, { shininess: 70 }), mat(0x2a9d5c, { shininess: 70 }), mat(0x2f63b5, { shininess: 70 })];
+const metalMats = [mat(0xb9bec6, { shininess: 100, specular: 0xaaaaaa }), mat(0x8d939b, { shininess: 80 })];
+const clipMats = metalMats.concat(mat(0xc0553f), mat(0x3f77b0));
+const tipMat = mat(0xd8b48a), leadMat = mat(0x333333);
+const hidden = new THREE.MeshBasicMaterial({ visible: false });
+
+/* ---------- Çöp üretimi ---------- */
+const makers = {
+  paper(g) {
+    const m = mesh(pick(paperGeos), pick(paperMats), 0, 0.052, 0, g);
+    m.rotation.set(rand(0, 6), rand(0, 6), rand(0, 6));
+  },
+  eraser(g) {
+    const m = pick(eraserMats), w = rand(.025, .05);
+    mesh(box(w, .018, .025), m, 0, .009, 0, g);
+    if (Math.random() < .5) mesh(box(w * .45, .019, .027), paperMats[1], w * .1, .0095, 0, g);
+  },
+  pencil(g) {
+    const body = pick(pencilMats), y = .0075;
+    mesh(new THREE.CylinderGeometry(.0075, .0075, .15, 6), body, 0, y, 0, g).rotation.z = Math.PI / 2;
+    mesh(new THREE.ConeGeometry(.0075, .024, 6), tipMat, -.087, y, 0, g).rotation.z = Math.PI / 2;
+    mesh(new THREE.ConeGeometry(.0028, .009, 6), leadMat, -.0957, y, 0, g).rotation.z = Math.PI / 2;
+    mesh(new THREE.CylinderGeometry(.008, .008, .016, 8), eraserMats[0], .083, y, 0, g).rotation.z = Math.PI / 2;
+  },
+  can(g) {
+    const inner = new THREE.Group();
+    g.add(inner);
+    inner.scale.y = .55;
+    inner.position.y = .022;
+    const c = mesh(pick(canGeos), pick(canMats), 0, 0, 0, inner);
+    c.rotation.z = Math.PI / 2;
+    for (const x of [-.056, .056])
+      mesh(new THREE.CylinderGeometry(.027, .027, .008, 9), metalMats[0], x, 0, 0, inner).rotation.z = Math.PI / 2;
+  },
+  clip(g) {
+    mesh(clipGeo, pick(clipMats), 0, .0012, 0, g);
+    mesh(box(.055, .006, .025), hidden, 0, .003, 0, g);
+  },
+  staple(g) {
+    mesh(stapleGeo, pick(metalMats), 0, .001, 0, g);
+    mesh(box(.024, .005, .016), hidden, 0, .0025, .002, g);
+  },
+  scrap(g) {
+    mesh(pick(scrapGeos), new THREE.MeshPhongMaterial({ color: pick([0xf2f0e8, 0xdfe6ee, 0xf0e7a8, 0xb99a6b]), side: THREE.DoubleSide }), 0, .0015, 0, g);
+  },
+  cap(g) {
+    mesh(new THREE.CylinderGeometry(.008, .007, .05, 8), pick(pencilMats), 0, .008, 0, g).rotation.z = Math.PI / 2;
+    mesh(box(.035, .003, .004), metalMats[0], .006, .017, 0, g);
+  }
+};
+const counts = { paper: 46, eraser: 46, pencil: 36, can: 17, clip: 92, staple: 62, scrap: 42, cap: 21 };
+const roomCounts = { paper: 10, eraser: 9, pencil: 7, can: 3, clip: 16, staple: 10, scrap: 8, cap: 4 };
+const HALL_AREA = { x0: -2.5, x1: 2.5, z0: -11.85, z1: 11.85 };
+const ROOM_AREA = { x0: 3.2, x1: 8.4, z0: -6.4, z1: 0.4 };
+
+/* ---------- SIM iğnesi ---------- */
+const needle = new THREE.Group();
+const needleMat = new THREE.MeshPhongMaterial({ color: 0xaab0b8, specular: 0xffffff, shininess: 140, emissive: 0x15171a });
+{
+  const loop = [[0, 0], [-.006, .004], [-.013, .0085], [-.020, .0075], [-.024, 0], [-.020, -.0075], [-.013, -.0085], [-.006, -.004]]
+    .map(p => new THREE.Vector3(p[0], 0, p[1]));
+  mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(loop, true), 48, .0024, 7, true), needleMat, 0, 0, 0, needle);
+  mesh(new THREE.CylinderGeometry(.0023, .0023, .034, 7), needleMat, .017, 0, 0, needle).rotation.z = -Math.PI / 2;
+  mesh(new THREE.ConeGeometry(.0023, .012, 7), needleMat, .040, 0, 0, needle).rotation.z = -Math.PI / 2;
+}
+const needleHit = mesh(box(.08, .007, .026), hidden, .01, 0, 0, needle);
+const glint = new THREE.Sprite(new THREE.SpriteMaterial({
+  map: canvasTex(64, 64, g => {
+    const r = g.createRadialGradient(32, 32, 0, 32, 32, 14);
+    r.addColorStop(0, '#fff'); r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = '#fff'; g.fillRect(2, 31, 60, 2); g.fillRect(31, 2, 2, 60);
+  }),
+  blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0
+}));
+glint.scale.set(.045, .045, 1);
+glint.position.set(-.015, .007, 0);
+needle.add(glint);
+scene.add(needle);
+
+/* ---------- Dünya kurulumu ---------- */
+let world, items = [];
+const SPAWN = { x: 0, z: 10.6 };
+
+function addItem(type, x, z) {
+  const g = new THREE.Group();
+  makers[type](g);
+  g.position.set(x, rand(0, .0006), z);
+  g.rotation.y = rand(0, Math.PI * 2);
+  g.traverse(o => { o.userData.item = g; if (o.isMesh && o.material !== hidden) o.castShadow = ['paper', 'can', 'eraser', 'pencil'].includes(type); });
+  g.userData.vel = new THREE.Vector3();
+  g.userData.small = type === 'clip' || type === 'staple';
+  g.userData.spin = 0;
+  g.userData.area = x > 3 ? ROOM_AREA : HALL_AREA;
+  world.add(g);
+  items.push(g);
+  return g;
+}
+
+function buildWorld() {
+  if (world) scene.remove(world);
+  world = new THREE.Group();
+  scene.add(world);
+  items = [];
+
+  const inRoom = Math.random() < .4;
+  const area = inRoom ? ROOM_AREA : HALL_AREA;
+  let nx, nz;
+  do {
+    nx = rand(area.x0 + .3, area.x1 - .3);
+    nz = rand(area.z0 + .5, area.z1 - .5);
+  } while (Math.hypot(nx - SPAWN.x, nz - SPAWN.z) < 4 ||
+    (nx < 4.3 && nx > 3 && nz > -4 && nz < -3.45) ||           // açık kapı kanadının altı
+    solids.some(o => new THREE.Box3().setFromObject(o).expandByScalar(.06).containsPoint(new THREE.Vector3(nx, .01, nz))));
+  const angle = rand(0, Math.PI * 2);
+  needle.position.set(nx, .0034, nz);
+  needle.rotation.y = angle;
+
+  for (const [list, a] of [[counts, HALL_AREA], [roomCounts, ROOM_AREA]])
+    for (const type in list) for (let i = 0; i < list[type]; i++) {
+      let x, z;
+      do { x = rand(a.x0 + .05, a.x1 - .05); z = rand(a.z0 + .1, a.z1 - .1); } while (Math.hypot(x - nx, z - nz) < .16);
+      addItem(type, x, z);
+    }
+
+  // İğneyi gizleme biçimi: kâğıdın altında, bir çöpün dibinde ya da açıkta
+  const ax = Math.cos(angle), az = -Math.sin(angle);
+  const mode = Math.random();
+  if (mode < .4) {
+    const s = addItem('scrap', nx + ax * .085, nz + az * .085);
+    s.rotation.y = angle;
+    s.position.y = .0066;
+  } else if (mode < .8) {
+    const type = pick(['paper', 'can', 'pencil']);
+    const off = type === 'pencil' ? .022 : .062;
+    const it = addItem(type, nx - az * off, nz + ax * off);
+    it.rotation.y = angle + rand(-.3, .3);
+  }
+  for (let i = 0; i < 3; i++) addItem(pick(['clip', 'staple', 'eraser']), nx + pick([-1, 1]) * rand(.1, .28), nz + pick([-1, 1]) * rand(.1, .28));
+
+  // Toz ve kırıntılar
+  const dust = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1), mat(0xffffff), 3100);
+  const o = new THREE.Object3D(), c = new THREE.Color();
+  for (let i = 0; i < 3100; i++) {
+    if (i < 2500) o.position.set(rand(-2.9, 2.9), .001, rand(-11.9, 11.9));
+    else o.position.set(rand(ROOM_AREA.x0, ROOM_AREA.x1), .001, rand(ROOM_AREA.z0, ROOM_AREA.z1));
+    o.rotation.set(rand(0, 6), rand(0, 6), rand(0, 6));
+    o.scale.set(rand(.002, .012), rand(.001, .002), rand(.001, .005));
+    o.updateMatrix();
+    dust.setMatrixAt(i, o.matrix);
+    dust.setColorAt(i, c.set(pick([0x6d675c, 0x8b857a, 0x55514a, 0xb8b4aa, 0x9aa0a8, 0x7c5f45])));
+  }
+  world.add(dust);
+  renderer.shadowMap.needsUpdate = true;
+}
+
+/* ---------- Oyun durumu ---------- */
+let state = 'menu', elapsed = 0, pushes = 0;
+let yaw = 0, pitch = 0, height = 1.6;
+let locked = false, everLocked = false, dragMode = false;
+let mouseZoom = false, drag = null;
+const joy = { x: 0, y: 0, id: null };
+let lookTouch = null, touchCrouch = false, touchZoom = false;
+let doorOpen = false, doorAngle = 0, toastTimer;
+
+let sens = 0.6;
+try { sens = parseFloat(localStorage.getItem('simIgneHassasiyet')) || sens; } catch (e) {}
+function setSens(v) {
+  sens = v;
+  for (const l of document.querySelectorAll('.sens')) {
+    l.querySelector('input').value = v;
+    l.querySelector('b').textContent = '%' + Math.round(v * 100);
+  }
+}
+for (const input of document.querySelectorAll('.sens input')) input.oninput = () => {
+  setSens(+input.value);
+  try { localStorage.setItem('simIgneHassasiyet', sens); } catch (e) {}
+};
+setSens(sens);
+
+function toast(text) {
+  $('toast').textContent = text;
+  $('toast').style.display = 'block';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').style.display = 'none'; }, 1400);
+}
+const keys = {};
+
+const fmt = t => {
+  const d = Math.floor(t * 10);
+  return String(d / 600 | 0).padStart(2, '0') + ':' + String((d / 10 | 0) % 60).padStart(2, '0') + '.' + d % 10;
+};
+
+function show(name) {
+  for (const id of ['start', 'pause', 'win']) $(id).hidden = id !== name;
+  const playing = !name;
+  $('touch').style.display = isTouch && playing ? 'block' : 'none';
+  $('cross').style.display = playing ? 'block' : 'none';
+  $('timer').style.display = $('help').style.display = name === 'start' ? 'none' : 'block';
+}
+
+function clearInput() {
+  for (const k in keys) keys[k] = false;
+  mouseZoom = false;
+  drag = null;
+  joy.x = joy.y = 0; joy.id = null; lookTouch = null;
+  touchCrouch = touchZoom = false;
+  $('knob').style.transform = '';
+  $('bCrouch').classList.remove('active');
+  $('bZoom').classList.remove('active');
+}
+
+function play() {
+  state = 'playing';
+  clearInput();
+  show(null);
+}
+
+function pause() {
+  if (state !== 'playing') return;
+  state = 'paused';
+  clearInput();
+  show('pause');
+}
+
+function lockFailed() {
+  if (locked || state === 'won') return;
+  if (!everLocked) {          // tarayıcı fare kilidine izin vermiyor
+    dragMode = true;
+    $('help').innerHTML = 'WASD: Yürü · Bas-sürükle: Bak<br>C / Shift: Eğil · Sağ tık / Z: Zoom<br>Tık / E: İt veya al · Esc: Duraklat';
+    play();
+  } else {
+    pause();
+    $('pauseMsg').textContent = 'Fare kilitlenemedi. Bir saniye bekleyip tekrar dene.';
+  }
+}
+
+function requestPlay() {
+  $('pauseMsg').textContent = 'Süre şu an işlemiyor.';
+  document.activeElement.blur();
+  if (isTouch || dragMode) return play();
+  try {
+    const r = canvas.requestPointerLock();
+    if (r && r.catch) r.catch(lockFailed);
+  } catch (e) { lockFailed(); }
+}
+
+function newGame() {
+  buildWorld();
+  elapsed = 0; pushes = 0;
+  doorOpen = false; doorAngle = 0; doorPivot.rotation.y = 0;
+  $('toast').style.display = 'none';
+  yaw = 0; pitch = -0.25; height = 1.6;
+  camera.position.set(SPAWN.x, height, SPAWN.z);
+  $('timer').textContent = fmt(0);
+}
+
+$('startBtn').onclick = requestPlay;
+$('resumeBtn').onclick = requestPlay;
+$('againBtn').onclick = () => { newGame(); state = 'menu'; requestPlay(); };
+
+document.addEventListener('pointerlockchange', () => {
+  locked = document.pointerLockElement === canvas;
+  if (locked) { everLocked = true; play(); }
+  else pause();
+});
+document.addEventListener('pointerlockerror', lockFailed);
+
+function look(dx, dy) {
+  const s = 0.0022 * sens * camera.fov / 70;
+  yaw -= dx * s;
+  pitch = Math.max(-1.52, Math.min(1.45, pitch - dy * s));
+}
+
+addEventListener('mousemove', e => {
+  if (state !== 'playing' || isTouch) return;
+  if (locked) look(e.movementX, e.movementY);
+  else if (drag) {
+    const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.dist += Math.abs(dx) + Math.abs(dy);
+    drag.x = e.clientX; drag.y = e.clientY;
+    look(-dx * 1.6, -dy * 1.6);
+  }
+});
+addEventListener('mousedown', e => {
+  if (state !== 'playing' || isTouch) return;
+  if (e.button === 2) mouseZoom = true;
+  if (e.button === 0) {
+    if (dragMode) drag = { x: e.clientX, y: e.clientY, dist: 0 };
+    else if (locked) interact();
+  }
+});
+addEventListener('mouseup', e => {
+  if (e.button === 2) mouseZoom = false;
+  if (e.button === 0 && drag) {
+    if (drag.dist < 6) interact();
+    drag = null;
+  }
+});
+addEventListener('contextmenu', e => e.preventDefault());
+addEventListener('keydown', e => {
+  if (state !== 'playing') return;
+  e.preventDefault();
+  keys[e.code] = true;
+  if (e.code === 'KeyE' && !e.repeat) interact();
+  if (e.code === 'Escape' && dragMode) pause();
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { clearInput(); pause(); });
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+
+/* ---------- Dokunmatik ---------- */
+if (isTouch) {
+  document.body.classList.add('touch');
+  document.querySelector('.desk').hidden = true;
+  document.querySelector('.mob').hidden = false;
+  needleHit.scale.set(1.25, 1, 1.5);       // telefonda nişan almak daha zor
+}
+function moveJoy(e) {
+  const r = $('joy').getBoundingClientRect();
+  let x = (e.clientX - r.left - r.width / 2) / 45, y = (e.clientY - r.top - r.height / 2) / 45;
+  const len = Math.max(1, Math.hypot(x, y));
+  joy.x = x / len; joy.y = y / len;
+  $('knob').style.transform = `translate(${joy.x * 37}px,${joy.y * 37}px)`;
+}
+$('touch').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  if (state !== 'playing' || e.target.tagName === 'BUTTON') return;
+  if (e.target.id === 'joy' && joy.id === null) { joy.id = e.pointerId; moveJoy(e); }
+  else if (!lookTouch) lookTouch = { id: e.pointerId, x: e.clientX, y: e.clientY };
+});
+addEventListener('pointermove', e => {
+  if (state !== 'playing') return;
+  if (e.pointerId === joy.id) moveJoy(e);
+  else if (lookTouch && e.pointerId === lookTouch.id) {
+    look((e.clientX - lookTouch.x) * 2.6, (e.clientY - lookTouch.y) * 2.6);
+    lookTouch.x = e.clientX; lookTouch.y = e.clientY;
+  }
+});
+function endTouch(e) {
+  if (e.pointerId === joy.id) { joy.id = null; joy.x = joy.y = 0; $('knob').style.transform = ''; }
+  if (lookTouch && e.pointerId === lookTouch.id) lookTouch = null;
+}
+addEventListener('pointerup', endTouch);
+addEventListener('pointercancel', endTouch);
+const tap = (id, fn) => $(id).addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'playing') fn(e.currentTarget); });
+tap('bUse', () => interact());
+tap('bCrouch', b => b.classList.toggle('active', touchCrouch = !touchCrouch));
+tap('bZoom', b => b.classList.toggle('active', touchZoom = !touchZoom));
+// Duraklatma, parmak kalkınca (açılan ekrandaki düğmeye yanlışlıkla basılmasın)
+$('bPause').addEventListener('click', () => pause());
+
+/* ---------- Etkileşim ---------- */
+const ray = new THREE.Raycaster();
+const center = new THREE.Vector2(0, 0);
+const REACH = 2.8;
+
+function target() {
+  camera.updateMatrixWorld();
+  ray.setFromCamera(center, camera);
+  ray.far = REACH;
+  scene.updateMatrixWorld();
+  const hit = ray.intersectObjects([needleHit, ...items.filter(i => i.position.distanceToSquared(camera.position) < 12), ...solids], true)[0];
+  if (!hit) return null;
+  if (hit.object === needleHit) return { needle: true };
+  const u = hit.object.userData;
+  if (u.item) return { item: u.item };
+  if (u.door === 'locked' || (u.door === 'open' && !doorOpen)) return { door: u.door };
+  return null;
+}
+
+function interact() {
+  const t = target();
+  if (!t) return;
+  if (t.needle) return win();
+  if (t.door) {
+    if (t.door === 'open') { doorOpen = true; toast('Kapı açıldı'); }
+    else toast('Kilitli');
+    return;
+  }
+  // Oyuncudan öteye, hafif yana doğru it
+  const side = pick([-1, 1]) * rand(.5, 1);
+  const dir = new THREE.Vector3(-Math.sin(yaw) + Math.cos(yaw) * side, 0, -Math.cos(yaw) - Math.sin(yaw) * side).normalize();
+  t.item.userData.vel.copy(dir).multiplyScalar(rand(1.1, 1.5));
+  t.item.userData.spin = rand(-7, 7);
+  pushes++;
+}
+
+function win() {
+  state = 'won';
+  clearInput();
+  let best = null;
+  try {
+    best = parseFloat(localStorage.getItem('simIgneRekor'));
+    if (!(best <= elapsed)) { best = elapsed; localStorage.setItem('simIgneRekor', best); }
+  } catch (e) {}
+  $('time').textContent = fmt(elapsed);
+  $('stats').textContent = 'İtilen nesne: ' + pushes + (best ? ' · En iyi süre: ' + fmt(best) : '');
+  show('win');
+  if (document.pointerLockElement) document.exitPointerLock();
+}
+
+/* ---------- Döngü ---------- */
+const clock = new THREE.Clock();
+let frameNo = 0, glintT = 0;
+
+const inside = (r, x, z) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
+const walkHall = { x0: -2.38, x1: 2.38, z0: -11.7, z1: 11.7 };
+const walkDoor = { x0: 2.3, x1: 3.7, z0: OPEN_Z - 0.38, z1: OPEN_Z + 0.38 };
+const walkRoom = { x0: 3.4, x1: 8.25, z0: -6.25, z1: 0.25 };
+function walkable(x, z) {
+  if (inside(walkHall, x, z)) return true;
+  if (doorAngle < 1.4) return false;
+  return (inside(walkDoor, x, z) || inside(walkRoom, x, z)) && !blockers.some(r => inside(r, x, z));
+}
+
+function update(dt) {
+  elapsed += dt;
+  $('timer').textContent = fmt(elapsed);
+
+  const crouch = touchCrouch || keys.KeyC || keys.ShiftLeft || keys.ShiftRight;
+  height += ((crouch ? 0.38 : 1.6) - height) * Math.min(1, dt * 9);
+
+  const fwd = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0) - joy.y;
+  const str = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy.x;
+  if (fwd || str) {
+    const v = (crouch ? 0.9 : 2.6) * dt / Math.max(1, Math.hypot(fwd, str));
+    const p = camera.position;
+    const nx = p.x + (-Math.sin(yaw) * fwd + Math.cos(yaw) * str) * v;
+    const nz = p.z + (-Math.cos(yaw) * fwd - Math.sin(yaw) * str) * v;
+    if (walkable(nx, p.z)) p.x = nx;
+    if (walkable(p.x, nz)) p.z = nz;
+  }
+  if (doorOpen) doorPivot.rotation.y = doorAngle = Math.min(1.75, doorAngle + dt * 2.5);
+
+  for (const it of items) {
+    const u = it.userData;
+    if (u.vel.lengthSq() < 1e-5) continue;
+    renderer.shadowMap.needsUpdate = true;
+    it.position.addScaledVector(u.vel, dt);
+    it.position.x = Math.max(u.area.x0, Math.min(u.area.x1, it.position.x));
+    it.position.z = Math.max(u.area.z0, Math.min(u.area.z1, it.position.z));
+    it.rotation.y += u.spin * dt;
+    const f = Math.exp(-6 * dt);
+    u.vel.multiplyScalar(f);
+    u.spin *= f;
+  }
+}
+
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.05);
+  if (state === 'playing') {
+    update(dt);
+    const zoom = mouseZoom || touchZoom || keys.KeyZ;
+    const baseFov = innerHeight > innerWidth ? 82 : 70;
+    camera.fov += ((zoom ? 34 : baseFov) - camera.fov) * Math.min(1, dt * 10);
+    camera.updateProjectionMatrix();
+  }
+  camera.position.y = height;
+  camera.rotation.set(pitch, yaw, 0);
+
+  // Çok hafif, seyrek metal parıltısı
+  glintT += dt;
+  const phase = glintT % 3.5;
+  glint.material.opacity = phase < .5 ? Math.sin(phase / .5 * Math.PI) * .45 : 0;
+
+  if (state === 'playing' && ++frameNo % 6 === 0) $('cross').classList.toggle('on', !!target());
+  // Uzaktaki minik nesneleri çizme
+  if (frameNo % 10 === 0 || state !== 'playing') {
+    const far = camera.fov < 55 ? 18 : 10;
+    for (const it of items) if (it.userData.small) it.visible = it.position.distanceToSquared(camera.position) < far * far;
+  }
+  renderer.render(scene, camera);
+}
+
+newGame();
+animate();
+</script>
+</body>
+</html>

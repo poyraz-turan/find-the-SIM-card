@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>SIM İğnesi Nerede?</title>
-<meta name="claude:search" content="Okul koridorunda yere düşen küçük SIM kart iğnesini aradığınız, low-poly birinci şahıs arama oyunu. WASD ile yürür, eğilip yakınlaşır ve çöpleri kenara itersiniz. Saklı nesne (hidden object) oyunu.">
+<meta name="claude:search" content="Okul koridorunda ve sınıflarda küçük SIM kart iğnesini aradığınız, metal dedektörlü ve liderlik tablolu low-poly birinci şahıs arama oyunu. WASD ile yürür, eğilip yakınlaşır ve çöpleri kenara itersiniz. Saklı nesne (hidden object) oyunu.">
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
   html,body{height:100%;overflow:hidden;background:#15181c;color:#f3efe4;font:15px/1.5 "Courier New",monospace;user-select:none}
@@ -37,12 +37,25 @@
   body.touch #timer{top:calc(14px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left))}
   body.touch #help{display:none!important}
   @media (max-height:520px){.card{padding:12px 20px;font-size:13px;line-height:1.35}.card h1{font-size:20px;margin-bottom:6px}.card p{margin-bottom:6px}.sens{margin-bottom:4px}#time{font-size:28px}}
+  #nick{display:block;width:100%;max-width:280px;margin:0 auto 10px;font:bold 16px "Courier New",monospace;text-align:center;padding:8px;background:#f3efe4;color:#111;border:2px solid #000;user-select:text}
+  #board{position:fixed;left:14px;top:66px;width:210px;background:rgba(15,18,22,.72);border:2px solid #f3efe4;font-size:12px;display:none}
+  #boardBtn{width:100%;margin:0;padding:3px 8px;font-size:12px;text-align:left;background:transparent;color:#ffd23f;box-shadow:none}
+  #boardBody{padding:0 8px 5px}
+  #boardList{list-style:none}
+  #boardList li{display:flex;justify-content:space-between;gap:6px;white-space:nowrap}
+  #boardList span:first-child{overflow:hidden;text-overflow:ellipsis}
+  #board small{opacity:.7}
+  #signal{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);width:160px;font-size:11px;text-align:center}
+  #signal i{display:block;height:8px;width:0;background:#4dff6a}
+  .link{background:transparent;color:#f3efe4;box-shadow:none;font-size:14px;text-decoration:underline;display:block;margin:10px auto 0}
+  body.touch #board{top:calc(64px + env(safe-area-inset-top));left:calc(14px + env(safe-area-inset-left));width:180px;font-size:11px}
+  body.touch #signal{bottom:auto;top:calc(10px + env(safe-area-inset-top))}
   #time{font-size:40px;font-weight:bold}
 </style>
 </head>
 <body>
 <div id="timer" class="hud">00:00.0</div>
-<div id="help" class="hud">WASD: Yürü · Fare: Bak<br>C / Shift: Eğil · Sağ tık / Z: Zoom<br>Sol tık / E: İt veya al · Esc: Duraklat</div>
+<div id="help" class="hud">WASD: Yürü · Fare: Bak<br>C / Shift: Eğil · Sağ tık / Z: Zoom<br>Sol tık / E: İt, al, kapı aç<br>L: Liderlik tablosu · Esc: Duraklat</div>
 <div id="cross"></div>
 <div id="toast" class="hud"></div>
 <div id="touch">
@@ -54,13 +67,21 @@
   <button id="bPause" aria-label="Duraklat">II</button>
 </div>
 
+<div id="board">
+  <button id="boardBtn"></button>
+  <div id="boardBody"><ol id="boardList"></ol><small id="boardNote"></small></div>
+</div>
+<div id="signal" class="hud">DEDEKTÖR SİNYALİ<i></i></div>
+
 <div id="start" class="screen"><div class="card">
   <h1>SIM İĞNESİ NEREDE?</h1>
-  <p>Okul koridorunda küçücük SIM kart çıkarma iğnen yere düştü. Çöplerin arasında onu bul!</p>
-  <p class="desk">WASD ile yürü, C / Shift ile eğil, sağ tık / Z ile yakınlaş.<br>Sol tık / E ile çöpleri it. Sınıf kapılarından biri açılıyor, iğne içeride de olabilir! İğneyi görünce nişan al ve tıkla.</p>
-  <p class="mob" hidden>Sol alttaki joystick ile yürü, ekranı sürükleyerek etrafa bak.<br>EĞİL ve ZOOM aç/kapa çalışır. Nişanı bir şeyin üstüne getirip İT / AL'a bas.<br>Sınıf kapılarından biri açılıyor, iğne içeride de olabilir! Yan tutman önerilir.</p>
+  <p>Küçücük SIM kart çıkarma iğnen okulda yere düştü. Koridorda ya da bir sınıfta olabilir!</p>
+  <p><b>Bütün sınıf kapıları açılıyor</b> (koridorun iki ucundaki çıkış kapıları hariç). Sınıflardan birinde, bir sıranın üstünde <b>metal dedektörü</b> var; alırsan iğneye yaklaştıkça öter.</p>
+  <p class="desk">WASD ile yürü, C / Shift ile eğil, sağ tık / Z ile yakınlaş.<br>Sol tık / E ile çöpleri it. İğneyi görünce nişan al ve tıkla.</p>
+  <p class="mob" hidden>Sol alttaki joystick ile yürü, ekranı sürükleyerek etrafa bak.<br>EĞİL ve ZOOM aç/kapa çalışır. Nişanı bir şeyin üstüne getirip İT / AL'a bas.<br>Yan tutman önerilir.</p>
   <p><small>İpucu: metal arada bir ışığı çok hafif yansıtır.</small></p>
   <label class="sens">Bakış hassasiyeti: <b></b><input type="range" min="0.2" max="2" step="0.05"></label>
+  <input id="nick" maxlength="14" placeholder="Takma ad (isteğe bağlı)" aria-label="Takma ad" autocomplete="off">
   <button id="startBtn">Oyuna Başla</button>
 </div></div>
 
@@ -76,7 +97,9 @@
   <p>Geçen süre</p>
   <p id="time"></p>
   <p id="stats"></p>
+  <p id="scoreMsg"></p>
   <button id="againBtn">Tekrar Oyna</button>
+  <button id="menuBtn" class="link">Takma adı değiştir</button>
 </div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -105,6 +128,7 @@ const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.01, 6
 camera.rotation.order = 'YXZ';
 
 const W = 6, L = 24, H = 3.2;
+const hidden = new THREE.MeshBasicMaterial({ visible: false });
 
 function mat(color, extra) {
   return new THREE.MeshPhongMaterial(Object.assign({ color, flatShading: true, shininess: 8 }, extra));
@@ -156,31 +180,24 @@ floor.receiveShadow = true;
 
 /* ---------- Duvarlar, tavan ---------- */
 const wallMat = mat(0xe4d9bb), dadoMat = mat(0x5d8a7a), ceilMat = mat(0xd8d8d2, { emissive: 0x333333 });
-const OPEN_Z = -3;                 // açılabilen kapının konumu (10-C)
+const doorZ = { '-1': [-7, 1, 8], '1': [-3, 5] };
 const solids = [];                 // nişanın içinden geçemediği şeyler
 function solid(w, h, d, material, x, y, z) {
   const m = mesh(box(w, h, d), material, x, y, z);
   solids.push(m);
   return m;
 }
-{
-  const left = mesh(new THREE.PlaneGeometry(L, H), wallMat, -W / 2, H / 2, 0);
-  left.rotation.y = Math.PI / 2;
-  mesh(box(0.03, 0.14, L), dadoMat, -(W / 2 - 0.015), 0.07, 0);
-  for (const [a, b] of [[-L / 2, OPEN_Z - 0.56], [OPEN_Z + 0.56, L / 2]]) {
-    solid(0.1, H, b - a, wallMat, W / 2 + 0.05, H / 2, (a + b) / 2);
-    mesh(box(0.03, 0.14, b - a), dadoMat, W / 2 - 0.015, 0.07, (a + b) / 2);
+for (const side of [-1, 1]) {
+  let from = -L / 2;
+  for (const z of doorZ[side].concat(Infinity)) {
+    const to = Math.min(L / 2, z - 0.56);
+    solid(0.1, H, to - from, wallMat, side * (W / 2 + 0.05), H / 2, (from + to) / 2);
+    mesh(box(0.03, 0.14, to - from), dadoMat, side * (W / 2 - 0.015), 0.07, (from + to) / 2);
+    if (z !== Infinity) solid(0.1, H - 2.22, 1.12, wallMat, side * (W / 2 + 0.05), (H + 2.22) / 2, z);
+    from = z + 0.56;
   }
-  solid(0.1, H - 2.22, 1.12, wallMat, W / 2 + 0.05, (H + 2.22) / 2, OPEN_Z);
-  for (const side of [-1, 1]) mesh(box(0.03, 0.12, L), dadoMat, side * (W / 2 - 0.015), 2.37, 0);
+  mesh(box(0.03, 0.12, L), dadoMat, side * (W / 2 - 0.015), 2.37, 0);
 }
-for (const end of [-1, 1]) {
-  const wall = mesh(new THREE.PlaneGeometry(W, H), wallMat, 0, H / 2, end * L / 2);
-  wall.rotation.y = end > 0 ? Math.PI : 0;
-}
-const ceil = mesh(new THREE.PlaneGeometry(W, L), ceilMat, 0, H, 0);
-ceil.rotation.x = Math.PI / 2;
-
 /* ---------- Dolaplar ve kapılar ---------- */
 function lockerTex(color, no) {
   return canvasTex(128, 512, g => {
@@ -193,7 +210,6 @@ function lockerTex(color, no) {
     g.fillStyle = '#111'; g.font = 'bold 22px monospace'; g.textAlign = 'center'; g.fillText(no, 64, 173);
   });
 }
-const doorZ = { '-1': [-7, 1, 8], '1': [-3, 5] };
 const lockerColors = ['#3f6f9f', '#4a7fae', '#b0563f', '#3f6f9f'];
 let lockerNo = 101;
 const lockerSide = mat(0x35526e);
@@ -216,19 +232,20 @@ function sign(text, w, h, bg, fg) {
 const wood = mat(0x8a5a33), frame = mat(0x4b3322), glass = mat(0x9fc6d9, { shininess: 90 }), steel = mat(0xc9ccd0, { shininess: 60 });
 const classNames = ['9-A', '9-B', '10-A', '10-C', '11-B'];
 let ci = 0;
-let doorPivot;
+const rooms = [];
 for (const side of [-1, 1]) for (const z of doorZ[side]) {
   const x = side * (W / 2 - 0.02);
-  const opens = side === 1 && z === OPEN_Z;
+  const room = { side, z, open: false, angle: 0, items: [], name: classNames[ci] };
+  rooms.push(room);
   const leaf = new THREE.Group();            // menteşe: kapının bir kenarı
   leaf.position.set(x, 0, z - 0.56);
   scene.add(leaf);
   mesh(box(0.1, 2.22, 1.12), wood, 0, 1.11, 0.56, leaf);
   mesh(box(0.12, 0.6, 0.5), glass, 0, 1.6, 0.56, leaf);
   mesh(box(0.18, 0.05, 0.16), steel, 0, 1.05, 0.96, leaf);
-  leaf.traverse(o => { o.userData.door = opens ? 'open' : 'locked'; });
+  leaf.traverse(o => { o.userData.door = room; });
+  room.leaf = leaf;
   solids.push(leaf);
-  if (opens) doorPivot = leaf;
   for (const dz of [-0.605, 0.605]) mesh(box(0.08, 2.35, 0.09), frame, x, 1.175, z + dz);
   mesh(box(0.08, 0.11, 1.3), frame, x, 2.29, z);
   const s = sign(classNames[ci++], 0.6, 0.3, '#f3efe4', '#222');
@@ -249,40 +266,175 @@ for (const end of [-1, 1]) {
   scene.add(s);
 }
 
-/* ---------- Sınıf (açılan kapının arkası) ---------- */
-const ROOM = { x0: 3.1, x1: 8.5, z0: -6.5, z1: 0.5 };
-const blockers = [];               // oyuncunun içinden geçemediği dikdörtgenler
+/* ---------- Sınıflar ---------- */
 {
-  const w = ROOM.x1 - ROOM.x0, d = ROOM.z1 - ROOM.z0, cx = (ROOM.x0 + ROOM.x1) / 2, cz = (ROOM.z0 + ROOM.z1) / 2;
-  const tex = floorTex.clone();
-  tex.repeat.set(w / 2, d / 2);
-  tex.needsUpdate = true;
-  const f = mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshPhongMaterial({ map: tex, color: 0xe6d3b3, shininess: 25, specular: 0x222222 }), cx, 0, cz);
-  f.rotation.x = -Math.PI / 2;
-  f.receiveShadow = true;
-  mesh(new THREE.PlaneGeometry(w, d), ceilMat, cx, H, cz).rotation.x = Math.PI / 2;
-  const roomWall = mat(0xd9e0d0);
-  solid(0.1, H, d, roomWall, ROOM.x1 + 0.05, H / 2, cz);
-  solid(w, H, 0.1, roomWall, cx, H / 2, ROOM.z0 - 0.05);
-  solid(w, H, 0.1, roomWall, cx, H / 2, ROOM.z1 + 0.05);
-  solid(0.06, 1.2, 3.4, frame, ROOM.x1 - 0.03, 1.6, cz);
-  mesh(box(0.02, 1.08, 3.28), mat(0x2f5b46), ROOM.x1 - 0.07, 1.6, cz);
+  // Sıra ve sandalyeler InstancedMesh ile çizilir: yüzlerce parça, üç çizim çağrısı
+  const parts = { desk: [mat(0xc99a5b), []], leg: [mat(0x6b7078), []], seat: [mat(0x3f6f9f), []] };
+  const part = (kind, w, h, d, x, y, z) => parts[kind][1].push([w, h, d, x, y, z]);
+  const roomWall = mat(0xd9e0d0), boardGreen = mat(0x2f5b46), lamp = new THREE.MeshBasicMaterial({ color: 0xffffff });
+  const roomFloor = new THREE.MeshPhongMaterial({ map: floorTex.clone(), color: 0xe6d3b3, shininess: 25, specular: 0x222222 });
+  roomFloor.map.repeat.set(5.4 / 2, 6.8 / 2);
+  roomFloor.map.needsUpdate = true;
 
-  const deskMat = mat(0xc99a5b), legMat = mat(0x6b7078), seatMat = mat(0x3f6f9f);
-  for (const x of [4.9, 6.2, 7.5]) for (const z of [-5.1, -3, -0.9]) {
-    solid(0.6, 0.04, 0.8, deskMat, x, 0.73, z).castShadow = true;
-    for (const dx of [-0.26, 0.26]) for (const dz of [-0.36, 0.36]) solid(0.04, 0.71, 0.04, legMat, x + dx, 0.355, z + dz);
-    solid(0.36, 0.04, 0.38, seatMat, x - 0.46, 0.44, z).castShadow = true;
-    solid(0.04, 0.4, 0.38, seatMat, x - 0.63, 0.66, z);
-    for (const dx of [-0.61, -0.31]) for (const dz of [-0.16, 0.16]) solid(0.03, 0.42, 0.03, legMat, x + dx, 0.21, z + dz);
-    blockers.push({ x0: x - 0.7, x1: x + 0.38, z0: z - 0.47, z1: z + 0.47 });
+  for (const r of rooms) {
+    const sx = r.side, cx = sx * 5.8, z0 = r.z - 3.4, z1 = r.z + 3.4;
+    r.area = { x0: Math.min(sx * 3.2, sx * 8.4), x1: Math.max(sx * 3.2, sx * 8.4), z0: z0 + 0.1, z1: z1 - 0.1 };
+    const f = mesh(new THREE.PlaneGeometry(5.4, 6.8), roomFloor, cx, 0, r.z);
+    f.rotation.x = -Math.PI / 2;
+    f.receiveShadow = true;
+    mesh(new THREE.PlaneGeometry(5.4, 6.8), ceilMat, cx, H, r.z).rotation.x = Math.PI / 2;
+    solid(0.1, H, 6.8, roomWall, sx * 8.55, H / 2, r.z);
+    solid(5.4, H, 0.08, roomWall, cx, H / 2, z0 - 0.04);
+    solid(5.4, H, 0.08, roomWall, cx, H / 2, z1 + 0.04);
+    mesh(box(0.06, 1.2, 3.4), frame, sx * 8.47, 1.6, r.z);
+    mesh(box(0.02, 1.08, 3.28), boardGreen, sx * 8.43, 1.6, r.z);
+    mesh(box(0.5, 0.05, 1.2), lamp, cx, H - 0.04, r.z);
+
+    r.desks = [];
+    r.blockers = [];
+    for (const dx of [4.9, 6.2, 7.5]) for (const dz of [-2.1, 0, 2.1]) {
+      const x = sx * dx, z = r.z + dz;
+      r.desks.push({ x, z });
+      part('desk', 0.6, 0.04, 0.8, x, 0.73, z);
+      for (const a of [-0.26, 0.26]) for (const b of [-0.36, 0.36]) part('leg', 0.04, 0.71, 0.04, x + a, 0.355, z + b);
+      part('seat', 0.36, 0.04, 0.38, x - sx * 0.46, 0.44, z);
+      part('seat', 0.04, 0.4, 0.38, x - sx * 0.63, 0.66, z);
+      for (const a of [-0.61, -0.31]) for (const b of [-0.16, 0.16]) part('leg', 0.03, 0.42, 0.03, x + sx * a, 0.21, z + b);
+      r.blockers.push({ x0: Math.min(x - sx * 0.7, x + sx * 0.38), x1: Math.max(x - sx * 0.7, x + sx * 0.38), z0: z - 0.47, z1: z + 0.47 });
+    }
+    // açık kapı kanadının kapladığı yer
+    r.leafRect = { x0: Math.min(sx * 3, sx * 4.3), x1: Math.max(sx * 3, sx * 4.3), z0: r.z - 0.95, z1: r.z - 0.48 };
+    r.blockers.push(r.leafRect);
   }
-  blockers.push({ x0: 3, x1: 4.3, z0: -3.95, z1: -3.48 });   // açık kapı kanadı
-  mesh(box(0.5, 0.05, 1.2), new THREE.MeshBasicMaterial({ color: 0xffffff }), cx, H - 0.04, cz);
-  const p = new THREE.PointLight(0xfff4e0, 0.45, 8, 1.5);
-  p.position.set(cx, H - 0.4, cz);
-  scene.add(p);
+
+  const unit = box(1, 1, 1), o = new THREE.Object3D();
+  for (const [material, list] of Object.values(parts)) {
+    const im = new THREE.InstancedMesh(unit, material, list.length);
+    list.forEach(([w, h, d, x, y, z], i) => {
+      o.position.set(x, y, z);
+      o.scale.set(w, h, d);
+      o.updateMatrix();
+      im.setMatrixAt(i, o.matrix);
+    });
+    im.frustumCulled = false;
+    im.castShadow = material !== parts.leg[0];
+    scene.add(im);
+    solids.push(im);
+  }
 }
+// Işık sayısı artmasın diye tek bir sınıf lambası, bulunduğun sınıfa taşınır
+const roomLight = new THREE.PointLight(0xfff4e0, 0.45, 8, 1.5);
+roomLight.position.set(5.8, H - 0.4, -3);
+scene.add(roomLight);
+
+/* ---------- Metal dedektörü ---------- */
+function makeDetector() {
+  const g = new THREE.Group();
+  const dark = mat(0x2b2f35), yellow = mat(0xf2b81f), grey = mat(0xaab0b8, { shininess: 60 });
+  const led = new THREE.MeshBasicMaterial({ color: 0x143d1a });
+  mesh(new THREE.TorusGeometry(0.1, 0.016, 5, 12), dark, 0, 0, -0.24, g).rotation.x = Math.PI / 2;
+  mesh(box(0.2, 0.012, 0.025), yellow, 0, 0, -0.24, g);
+  mesh(new THREE.CylinderGeometry(0.013, 0.013, 0.34, 6), grey, 0, 0.02, -0.06, g).rotation.x = Math.PI / 2;
+  mesh(box(0.09, 0.06, 0.13), yellow, 0, 0.04, 0.14, g);
+  mesh(box(0.035, 0.035, 0.1), dark, 0, 0.03, 0.25, g);
+  mesh(new THREE.IcosahedronGeometry(0.018, 0), led, 0, 0.082, 0.11, g);
+  g.userData.led = led;
+  return g;
+}
+const detector = makeDetector();           // sıranın üstünde duran
+detector.traverse(o => { o.userData.detector = true; });
+scene.add(detector);
+mesh(box(0.3, 0.09, 0.68), hidden, 0, 0.03, -0.02, detector).userData.detector = true;
+const held = makeDetector();               // elde tutulan
+held.rotation.set(0.3, 0.14, 0);
+held.scale.setScalar(0.55);
+held.traverse(o => {
+  if (!o.isMesh) return;
+  o.renderOrder = 10;
+  o.material.depthTest = false;
+  o.material.transparent = true;
+});
+held.visible = false;
+camera.add(held);
+scene.add(camera);
+let hasDetector = false, beepWait = 0, ledTime = 0, audio = null;
+
+function beep(freq, dur, vol) {
+  if (!audio) return;
+  const o = audio.createOscillator(), g = audio.createGain(), t = audio.currentTime;
+  o.type = 'square';
+  o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g).connect(audio.destination);
+  o.start(t);
+  o.stop(t + dur);
+}
+
+const areaOf = p => Math.abs(p.x) <= 3 ? null : rooms.find(r => p.x * r.side > 0 && Math.abs(p.z - r.z) <= 3.4);
+
+function updateDetector(dt) {
+  if (!hasDetector) return;
+  // Başlık, baktığın yöndeki zemini tarar (en fazla 1,6 m ileri)
+  const reach = pitch < -0.05 ? Math.min(1.6, height / Math.tan(-pitch)) : 1.6;
+  const coil = { x: camera.position.x - Math.sin(yaw) * reach, z: camera.position.z - Math.cos(yaw) * reach };
+  if (Math.abs(camera.position.x) <= 3) coil.x = Math.max(-2.6, Math.min(2.6, coil.x));
+  const sameArea = areaOf(coil) === areaOf(needle.position);
+  const d = Math.hypot(coil.x - needle.position.x, coil.z - needle.position.z);
+  const signal = sameArea ? Math.max(0, 1 - d / 1.6) : 0;
+  $('signal').querySelector('i').style.width = Math.round(Math.min(1, signal / 0.88) * 100) + '%';
+  beepWait -= dt;
+  ledTime -= dt;
+  const interval = signal ? 0.09 + (1 - signal) * 0.8 : 1.8;
+  if (beepWait > interval) beepWait = interval;
+  if (beepWait <= 0) {
+    beepWait = interval;
+    if (signal) { beep(500 + signal * 1100, signal > 0.85 ? 0.1 : 0.06, 0.07); ledTime = signal > 0.85 ? 0.1 : 0.06; }
+    else beep(220, 0.04, 0.015);       // açık olduğunu belli eden hafif tık
+  }
+  held.userData.led.color.setHex(ledTime > 0 ? (signal > 0.85 ? 0xff3b30 : 0x4dff6a) : 0x143d1a);
+}
+
+/* ---------- Liderlik tablosu ---------- */
+let boardOpen = !matchMedia('(pointer: coarse)').matches, online = false, scores = [];
+const LOCAL = 'simIgneTablo';
+const localScores = () => { try { return JSON.parse(localStorage.getItem(LOCAL)) || []; } catch (e) { return []; } };
+
+function drawBoard() {
+  $('boardBtn').textContent = 'EN İYİ 5 ' + (boardOpen ? '▾' : '▸');
+  $('boardBody').hidden = !boardOpen;
+  $('boardList').textContent = '';
+  scores.slice(0, 5).forEach((e, i) => {
+    const li = document.createElement('li'), a = document.createElement('span'), b = document.createElement('span');
+    a.textContent = (i + 1) + '. ' + e.name;
+    b.textContent = fmt(e.time);
+    li.append(a, b);
+    $('boardList').append(li);
+  });
+  $('boardNote').textContent = (scores.length ? '' : 'Henüz skor yok. ') + (online ? '' : 'Yalnızca bu cihazdaki skorlar.');
+}
+async function loadScores(entry) {
+  if (entry) {                               // yedek olarak cihazda da sakla
+    const list = localScores();
+    const old = list.find(e => e.name === entry.name);
+    if (!old) list.push(entry);
+    else old.time = Math.min(old.time, entry.time);
+    list.sort((a, b) => a.time - b.time);
+    try { localStorage.setItem(LOCAL, JSON.stringify(list.slice(0, 5))); } catch (e) {}
+    scores = list;
+  }
+  try {
+    const r = await fetch('/api/scores', entry ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) } : undefined);
+    const data = await r.json();
+    if (!r.ok || !Array.isArray(data)) throw 0;
+    scores = data; online = true;
+  } catch (e) {
+    online = false; scores = localScores();
+  }
+  drawBoard();
+  return online;
+}
+function toggleBoard() { boardOpen = !boardOpen; drawBoard(); }
 
 /* ---------- Işıklar ---------- */
 scene.add(new THREE.HemisphereLight(0xf4f7ff, 0x6a6258, 0.55));
@@ -341,7 +493,6 @@ const canMats = [mat(0xc0322c, { shininess: 70 }), mat(0x2a9d5c, { shininess: 70
 const metalMats = [mat(0xb9bec6, { shininess: 100, specular: 0xaaaaaa }), mat(0x8d939b, { shininess: 80 })];
 const clipMats = metalMats.concat(mat(0xc0553f), mat(0x3f77b0));
 const tipMat = mat(0xd8b48a), leadMat = mat(0x333333);
-const hidden = new THREE.MeshBasicMaterial({ visible: false });
 
 /* ---------- Çöp üretimi ---------- */
 const makers = {
@@ -387,10 +538,9 @@ const makers = {
     mesh(box(.035, .003, .004), metalMats[0], .006, .017, 0, g);
   }
 };
-const counts = { paper: 46, eraser: 46, pencil: 36, can: 17, clip: 92, staple: 62, scrap: 42, cap: 21 };
-const roomCounts = { paper: 10, eraser: 9, pencil: 7, can: 3, clip: 16, staple: 10, scrap: 8, cap: 4 };
+const counts = { paper: 42, eraser: 40, pencil: 32, can: 15, clip: 80, staple: 54, scrap: 36, cap: 18 };
+const roomCounts = { paper: 6, eraser: 6, pencil: 5, can: 2, clip: 10, staple: 7, scrap: 5, cap: 3 };
 const HALL_AREA = { x0: -2.5, x1: 2.5, z0: -11.85, z1: 11.85 };
-const ROOM_AREA = { x0: 3.2, x1: 8.4, z0: -6.4, z1: 0.4 };
 
 /* ---------- SIM iğnesi ---------- */
 const needle = new THREE.Group();
@@ -421,7 +571,7 @@ scene.add(needle);
 let world, items = [];
 const SPAWN = { x: 0, z: 10.6 };
 
-function addItem(type, x, z) {
+function addItem(type, x, z, room) {
   const g = new THREE.Group();
   makers[type](g);
   g.position.set(x, rand(0, .0006), z);
@@ -430,10 +580,18 @@ function addItem(type, x, z) {
   g.userData.vel = new THREE.Vector3();
   g.userData.small = type === 'clip' || type === 'staple';
   g.userData.spin = 0;
-  g.userData.area = x > 3 ? ROOM_AREA : HALL_AREA;
+  g.userData.area = room ? room.area : HALL_AREA;
+  if (room) room.items.push(g);
   world.add(g);
   items.push(g);
   return g;
+}
+
+function nearLeg(x, z, d, side) {
+  const legs = [];
+  for (const a of [-0.26, 0.26]) for (const b of [-0.36, 0.36]) legs.push([d.x + a, d.z + b]);
+  for (const a of [-0.61, -0.31]) for (const b of [-0.16, 0.16]) legs.push([d.x + side * a, d.z + b]);
+  return legs.some(([lx, lz]) => Math.abs(x - lx) < .08 && Math.abs(z - lz) < .08);
 }
 
 function buildWorld() {
@@ -442,53 +600,66 @@ function buildWorld() {
   scene.add(world);
   items = [];
 
-  const inRoom = Math.random() < .4;
-  const area = inRoom ? ROOM_AREA : HALL_AREA;
+  // İğne: %35 koridorda, %65 sınıflardan birinde
+  const home = Math.random() < .35 ? null : pick(rooms);
+  const area = home ? home.area : HALL_AREA;
   let nx, nz;
   do {
     nx = rand(area.x0 + .3, area.x1 - .3);
-    nz = rand(area.z0 + .5, area.z1 - .5);
+    nz = rand(area.z0 + .4, area.z1 - .4);
   } while (Math.hypot(nx - SPAWN.x, nz - SPAWN.z) < 4 ||
-    (nx < 4.3 && nx > 3 && nz > -4 && nz < -3.45) ||           // açık kapı kanadının altı
-    solids.some(o => new THREE.Box3().setFromObject(o).expandByScalar(.06).containsPoint(new THREE.Vector3(nx, .01, nz))));
+    (home && inside(home.leafRect, nx, nz)) ||
+    (home && home.desks.some(d => Math.abs(nx - d.x) < .75 && Math.abs(nz - d.z) < .45 && nearLeg(nx, nz, d, home.side))));
   const angle = rand(0, Math.PI * 2);
   needle.position.set(nx, .0034, nz);
   needle.rotation.y = angle;
 
-  for (const [list, a] of [[counts, HALL_AREA], [roomCounts, ROOM_AREA]])
+  for (const r of [null, ...rooms]) {
+    if (r) r.items = [];
+    const a = r ? r.area : HALL_AREA, list = r ? roomCounts : counts;
     for (const type in list) for (let i = 0; i < list[type]; i++) {
       let x, z;
       do { x = rand(a.x0 + .05, a.x1 - .05); z = rand(a.z0 + .1, a.z1 - .1); } while (Math.hypot(x - nx, z - nz) < .16);
-      addItem(type, x, z);
+      addItem(type, x, z, r);
     }
+  }
+
+  // Dedektör: rastgele bir sınıfta, rastgele bir sıranın üstünde
+  const dr = pick(rooms), desk = pick(dr.desks);
+  detector.position.set(desk.x, .775, desk.z);
+  detector.rotation.y = rand(-.3, .3);
+  detector.userData.room = dr;
+  detector.visible = true;
 
   // İğneyi gizleme biçimi: kâğıdın altında, bir çöpün dibinde ya da açıkta
   const ax = Math.cos(angle), az = -Math.sin(angle);
   const mode = Math.random();
   if (mode < .4) {
-    const s = addItem('scrap', nx + ax * .085, nz + az * .085);
+    const s = addItem('scrap', nx + ax * .085, nz + az * .085, home);
     s.rotation.y = angle;
     s.position.y = .0066;
   } else if (mode < .8) {
     const type = pick(['paper', 'can', 'pencil']);
     const off = type === 'pencil' ? .022 : .062;
-    const it = addItem(type, nx - az * off, nz + ax * off);
+    const it = addItem(type, nx - az * off, nz + ax * off, home);
     it.rotation.y = angle + rand(-.3, .3);
   }
-  for (let i = 0; i < 3; i++) addItem(pick(['clip', 'staple', 'eraser']), nx + pick([-1, 1]) * rand(.1, .28), nz + pick([-1, 1]) * rand(.1, .28));
+  for (let i = 0; i < 3; i++) addItem(pick(['clip', 'staple', 'eraser']), nx + pick([-1, 1]) * rand(.1, .28), nz + pick([-1, 1]) * rand(.1, .28), home);
 
   // Toz ve kırıntılar
-  const dust = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1), mat(0xffffff), 3100);
+  const dust = new THREE.InstancedMesh(new THREE.TetrahedronGeometry(1), mat(0xffffff), 4500);
   const o = new THREE.Object3D(), c = new THREE.Color();
-  for (let i = 0; i < 3100; i++) {
-    if (i < 2500) o.position.set(rand(-2.9, 2.9), .001, rand(-11.9, 11.9));
-    else o.position.set(rand(ROOM_AREA.x0, ROOM_AREA.x1), .001, rand(ROOM_AREA.z0, ROOM_AREA.z1));
+  for (let i = 0; i < 4500; i++) {
+    const a = i < 2500 ? null : rooms[i % rooms.length].area;
+    if (!a) o.position.set(rand(-2.9, 2.9), .001, rand(-11.9, 11.9));
+    else o.position.set(rand(a.x0, a.x1), .001, rand(a.z0, a.z1));
     o.rotation.set(rand(0, 6), rand(0, 6), rand(0, 6));
     o.scale.set(rand(.002, .012), rand(.001, .002), rand(.001, .005));
     o.updateMatrix();
     dust.setMatrixAt(i, o.matrix);
     dust.setColorAt(i, c.set(pick([0x6d675c, 0x8b857a, 0x55514a, 0xb8b4aa, 0x9aa0a8, 0x7c5f45])));
   }
+  dust.frustumCulled = false;
   world.add(dust);
   renderer.shadowMap.needsUpdate = true;
 }
@@ -500,7 +671,7 @@ let locked = false, everLocked = false, dragMode = false;
 let mouseZoom = false, drag = null;
 const joy = { x: 0, y: 0, id: null };
 let lookTouch = null, touchCrouch = false, touchZoom = false;
-let doorOpen = false, doorAngle = 0, toastTimer;
+let toastTimer, nick = '';
 
 let sens = 0.6;
 try { sens = parseFloat(localStorage.getItem('simIgneHassasiyet')) || sens; } catch (e) {}
@@ -536,6 +707,10 @@ function show(name) {
   $('touch').style.display = isTouch && playing ? 'block' : 'none';
   $('cross').style.display = playing ? 'block' : 'none';
   $('timer').style.display = $('help').style.display = name === 'start' ? 'none' : 'block';
+  $('board').style.display = name === 'win' && innerWidth < 900 ? 'none' : 'block';
+  $('board').style.zIndex = 5;
+  if (name === 'start' || name === 'pause') $('board').style.display = 'none';
+  $('signal').style.display = !name && hasDetector ? 'block' : 'none';
 }
 
 function clearInput() {
@@ -566,7 +741,7 @@ function lockFailed() {
   if (locked || state === 'won') return;
   if (!everLocked) {          // tarayıcı fare kilidine izin vermiyor
     dragMode = true;
-    $('help').innerHTML = 'WASD: Yürü · Bas-sürükle: Bak<br>C / Shift: Eğil · Sağ tık / Z: Zoom<br>Tık / E: İt veya al · Esc: Duraklat';
+    $('help').innerHTML = 'WASD: Yürü · Bas-sürükle: Bak<br>C / Shift: Eğil · Sağ tık / Z: Zoom<br>Tık / E: İt, al, kapı aç<br>L: Liderlik tablosu · Esc: Duraklat';
     play();
   } else {
     pause();
@@ -575,6 +750,13 @@ function lockFailed() {
 }
 
 function requestPlay() {
+  nick = $('nick').value.trim().slice(0, 14);
+  try { localStorage.setItem('simIgneAd', nick); } catch (e) {}
+  try {                                        // ses, ancak bir tıklamayla açılabilir
+    const AC = window.AudioContext || window.webkitAudioContext;
+    audio = audio || new AC();
+    audio.resume();
+  } catch (e) {}
   $('pauseMsg').textContent = 'Süre şu an işlemiyor.';
   document.activeElement.blur();
   if (isTouch || dragMode) return play();
@@ -587,7 +769,9 @@ function requestPlay() {
 function newGame() {
   buildWorld();
   elapsed = 0; pushes = 0;
-  doorOpen = false; doorAngle = 0; doorPivot.rotation.y = 0;
+  for (const r of rooms) { r.open = false; r.angle = 0; r.leaf.rotation.y = 0; }
+  hasDetector = false; held.visible = false; beepWait = 0;
+  $('signal').style.display = 'none';
   $('toast').style.display = 'none';
   yaw = 0; pitch = -0.25; height = 1.6;
   camera.position.set(SPAWN.x, height, SPAWN.z);
@@ -597,6 +781,9 @@ function newGame() {
 $('startBtn').onclick = requestPlay;
 $('resumeBtn').onclick = requestPlay;
 $('againBtn').onclick = () => { newGame(); state = 'menu'; requestPlay(); };
+$('menuBtn').onclick = () => { newGame(); state = 'menu'; show('start'); };
+$('boardBtn').onclick = e => { toggleBoard(); e.currentTarget.blur(); };
+try { $('nick').value = localStorage.getItem('simIgneAd') || ''; } catch (e) {}
 
 document.addEventListener('pointerlockchange', () => {
   locked = document.pointerLockElement === canvas;
@@ -622,7 +809,7 @@ addEventListener('mousemove', e => {
   }
 });
 addEventListener('mousedown', e => {
-  if (state !== 'playing' || isTouch) return;
+  if (state !== 'playing' || isTouch || (!locked && e.target.closest('#board'))) return;
   if (e.button === 2) mouseZoom = true;
   if (e.button === 0) {
     if (dragMode) drag = { x: e.clientX, y: e.clientY, dist: 0 };
@@ -642,6 +829,7 @@ addEventListener('keydown', e => {
   e.preventDefault();
   keys[e.code] = true;
   if (e.code === 'KeyE' && !e.repeat) interact();
+  if (e.code === 'KeyL' && !e.repeat) toggleBoard();
   if (e.code === 'Escape' && dragMode) pause();
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
@@ -703,12 +891,13 @@ function target() {
   ray.setFromCamera(center, camera);
   ray.far = REACH;
   scene.updateMatrixWorld();
-  const hit = ray.intersectObjects([needleHit, ...items.filter(i => i.position.distanceToSquared(camera.position) < 12), ...solids], true)[0];
+  const hit = ray.intersectObjects([needleHit, ...items.filter(i => i.position.distanceToSquared(camera.position) < 12), ...(detector.visible ? [detector] : []), ...solids], true)[0];
   if (!hit) return null;
   if (hit.object === needleHit) return { needle: true };
   const u = hit.object.userData;
   if (u.item) return { item: u.item };
-  if (u.door === 'locked' || (u.door === 'open' && !doorOpen)) return { door: u.door };
+  if (u.detector) return { detector: true };
+  if (u.door && !u.door.open) return { door: u.door };
   return null;
 }
 
@@ -717,8 +906,17 @@ function interact() {
   if (!t) return;
   if (t.needle) return win();
   if (t.door) {
-    if (t.door === 'open') { doorOpen = true; toast('Kapı açıldı'); }
-    else toast('Kilitli');
+    t.door.open = true;
+    toast(t.door.name + ' sınıfı açıldı');
+    return;
+  }
+  if (t.detector) {
+    hasDetector = true;
+    detector.visible = false;
+    held.visible = true;
+    renderer.shadowMap.needsUpdate = true;
+    $('signal').style.display = 'block';
+    toast('Metal dedektörü alındı!');
     return;
   }
   // Oyuncudan öteye, hafif yana doğru it
@@ -739,6 +937,11 @@ function win() {
   } catch (e) {}
   $('time').textContent = fmt(elapsed);
   $('stats').textContent = 'İtilen nesne: ' + pushes + (best ? ' · En iyi süre: ' + fmt(best) : '');
+  $('scoreMsg').textContent = nick ? 'Skorun kaydediliyor…' : 'Takma ad yazmadığın için süre tabloya eklenmedi.';
+  if (nick) loadScores({ name: nick, time: Math.round(elapsed * 10) / 10 }).then(ok => {
+    const rank = scores.findIndex(e => e.name === nick) + 1;
+    $('scoreMsg').textContent = (rank ? nick + ', ' + (ok ? '' : 'bu cihazda ') + rank + '. sıradasın!' : 'Süren ilk 5\'e giremedi.');
+  });
   show('win');
   if (document.pointerLockElement) document.exitPointerLock();
 }
@@ -749,12 +952,15 @@ let frameNo = 0, glintT = 0;
 
 const inside = (r, x, z) => x >= r.x0 && x <= r.x1 && z >= r.z0 && z <= r.z1;
 const walkHall = { x0: -2.38, x1: 2.38, z0: -11.7, z1: 11.7 };
-const walkDoor = { x0: 2.3, x1: 3.7, z0: OPEN_Z - 0.38, z1: OPEN_Z + 0.38 };
-const walkRoom = { x0: 3.4, x1: 8.25, z0: -6.25, z1: 0.25 };
 function walkable(x, z) {
   if (inside(walkHall, x, z)) return true;
-  if (doorAngle < 1.4) return false;
-  return (inside(walkDoor, x, z) || inside(walkRoom, x, z)) && !blockers.some(r => inside(r, x, z));
+  return rooms.some(r => {
+    if (r.angle < 1.4) return false;
+    const a = r.side * x, dz = z - r.z;
+    const inDoor = a >= 2.3 && a <= 3.7 && Math.abs(dz) <= 0.38;
+    const inRoom = a >= 3.4 && a <= 8.25 && Math.abs(dz) <= 3.15;
+    return (inDoor || inRoom) && !r.blockers.some(b => inside(b, x, z));
+  });
 }
 
 function update(dt) {
@@ -774,7 +980,11 @@ function update(dt) {
     if (walkable(nx, p.z)) p.x = nx;
     if (walkable(p.x, nz)) p.z = nz;
   }
-  if (doorOpen) doorPivot.rotation.y = doorAngle = Math.min(1.75, doorAngle + dt * 2.5);
+  for (const r of rooms) if (r.open && r.angle < 1.75) {
+    r.angle = Math.min(1.75, r.angle + dt * 2.5);
+    r.leaf.rotation.y = r.side * r.angle;
+  }
+  updateDetector(dt);
 
   for (const it of items) {
     const u = it.userData;
@@ -812,12 +1022,20 @@ function animate() {
   // Uzaktaki minik nesneleri çizme
   if (frameNo % 10 === 0 || state !== 'playing') {
     const far = camera.fov < 55 ? 18 : 10;
-    for (const it of items) if (it.userData.small) it.visible = it.position.distanceToSquared(camera.position) < far * far;
+    for (const it of items) it.visible = !it.userData.small || it.position.distanceToSquared(camera.position) < far * far;
+    for (const r of rooms) if (!r.open) for (const it of r.items) it.visible = false;
+    const here = rooms.filter(r => r.open).sort((a, b) =>
+      Math.hypot(a.side * 5.8 - camera.position.x, a.z - camera.position.z) - Math.hypot(b.side * 5.8 - camera.position.x, b.z - camera.position.z))[0];
+    if (here) roomLight.position.set(here.side * 5.8, H - 0.4, here.z);
   }
+  // elde tutulan dedektör (dikey ekranda da görünsün)
+  held.position.set(Math.min(0.15, camera.aspect * 0.12), -0.15, -0.48);
   renderer.render(scene, camera);
 }
 
 newGame();
+show('start');
+loadScores();
 animate();
 </script>
 </body>
